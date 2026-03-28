@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Repelente Orgânico Cítrico</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+    </style>
+</head>
+
+<body>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <button onclick="gerarCodigoUI()">Gerar Código</button>
+<p id="novoCodigo"></p>
+
+    <div id="modal-resgate" class="modal-resgate">
+    <div class="box-resgate">
+        <h2>🎁 Resgatar Produto</h2>
+        <p>Digite seu código de 7 dígitos:</p>
+
+        <input type="text" id="codigoInput" maxlength="7" placeholder="Ex: 1234567">
+
+        <p id="mensagemResgate"></p>
+
+        <button onclick="confirmarResgate()">Confirmar</button>
+        <button onclick="fecharResgate()" class="cancelar">Cancelar</button>
+    </div>
+
+</div>
+
+<header>
+
+    <div class="instagram">
+    <a href="https://instagram.com/seuusuario" target="_blank">
+        📸 Instagram
+    </a>
+</div>
+
+
+
+    <!-- LOGO -->
+    <div class="logo">
+        <img src="logo img.jpg" alt="Logo Repelente">
+    </div>
+
+    <h1>Repelente Orgânico Cítrico</h1>
+    <p>Proteção natural contra insetos</p>
+    <p>Produto 100% natural</p>
+    
+
+   
+
+   <div id="carrinho">
+    🛒 Carrinho: <span id="qtd">0</span> itens | Total: R$ <span id="total">0.00</span>
+
+    <div id="lista-carrinho"></div>
+</div>
+
+</header>
+
+<section class="container">
+
+    <div class="produto">
+        <img src="file_00000000eb94720eac8706504f7505ba.png" onclick="abrirImagem(this.src)">
+        <h3>Repelente Spray Natural</h3>
+        <p class="preco">R$ 11,99</p>
+        <button onclick="abrirResgate('Repelente Spray Natural')">Resgatar</button>
+    </div>
+
+    <div class="produto">
+        <img src="1774049751559.jpg" onclick="abrirImagem(this.src)">
+        <h3>Óleo Essencial Cítrico</h3>
+        <p class="preco">R$ 15,99</p>
+       <button onclick="abrirResgate('Óleo Essencial Cítrico')">Resgatar</button>
+    </div>
+
+    <div class="produto">
+        <img src="1774049721355.jpg" onclick="abrirImagem(this.src)">
+        <h3>Base de Repelente Natural</h3>
+        <p class="preco">R$ 10,99</p>
+        <button onclick="abrirResgate('Base de Repelente Natural')">Resgatar</button>
+    </div>
+
+    <div class="produto">
+        <img src="file_00000000b000720eafd10b2712c434ff.png" onclick="abrirImagem(this.src)">
+        <h3>Repelente com Casca de Frutas</h3>
+        <p class="preco">R$ 19,99</p>
+        <button onclick="abrirResgate('Repelente com Casca de Frutas')">Resgatar</button>
+    </div>
+
+</section>
+
+<!-- MODAL -->
+<div id="modal" class="modal">
+    <span class="fechar" onclick="fecharModal()">&times;</span>
+    <img class="modal-content" id="imagemModal">
+</div>
+
+<section class="info">
+    <h2>Sobre nossos produtos</h2>
+    <p>
+        Somos o Grupo Repelente da Vila, uma iniciativa comunitária simples e coletiva de uma pequena vila com apenas dez casas no Rio de Janeiro.
+        Transformamos as cascas de frutas cítricas (laranja, limão, tangerina etc.) que seriam descartadas em um repelente natural artesanal, feito de forma caseira e sustentável, sem químicos agressivos.
+
+    </p>
+
+    <p>
+        Para mais informações acesse nosso instagram no canto a direita
+    </p>
+</section>
+
+<footer>
+    <p>© 2026 Repelente da Vila - Todos os direitos reservados</p>
+</footer>
+
+<script>
+    let carrinho = [];
+let total = 0;
+let produtoSelecionado = "";
+
+const senhaAdmin = "1234"; // MUDE ISSO AQUI
+
+// códigos válidos
+let codigos = {
+    "1234567": {
+        usado: false,
+        expira: "2026-12-31",
+        limite: 1,
+        usos: 0
+    },
+    "7654321": {
+        usado: false,
+        expira: "2026-06-01",
+        limite: 2,
+        usos: 0
+    },
+    "1112223": {
+        usado: false,
+        expira: "2025-12-01",
+        limite: 1,
+        usos: 0
+    }
+};
+
+function gerarCodigoPersonalizado(expiraEmDias = 30, limite = 1) {
+
+    let codigo;
+
+    // gerar código único de 7 dígitos
+    do {
+        codigo = Math.floor(1000000 + Math.random() * 9000000).toString();
+    } while (codigos[codigo]);
+
+    // calcular data de expiração
+    let hoje = new Date();
+    hoje.setDate(hoje.getDate() + expiraEmDias);
+
+    let dataFormatada = hoje.toISOString().split("T")[0];
+
+    // criar código
+    codigos[codigo] = {
+        expira: dataFormatada,
+        limite: limite,
+        usos: 0
+    };
+
+    console.log("✅ Código criado:", codigo);
+    console.log("📅 Expira em:", dataFormatada);
+    console.log("🔁 Limite de uso:", limite);
+
+    return codigo;
+}
+
+function gerarCodigoUI() {
+    let senha = prompt("🔐 Digite a senha para gerar código:");
+
+    if (senha !== senhaAdmin) {
+        alert("❌ Senha incorreta!");
+        return;
+    }
+
+    let codigo = gerarCodigoPersonalizado(7, 1);
+    document.getElementById("novoCodigo").innerText = "🎟️ Novo código: " + codigo;
+}
+
+function gerarCodigo() {
+    let codigo;
+    do {
+        codigo = Math.floor(1000000 + Math.random() * 9000000).toString();
+    } while (codigos[codigo]);
+
+    codigos[codigo] = {
+        usado: false,
+        expira: "2026-12-31",
+        limite: 1,
+        usos: 0
+    };
+
+    console.log("Novo código:", codigo);
+}
+
+
+
+// ABRIR MODAL
+function abrirResgate(nome) {
+    produtoSelecionado = nome;
+    let modal = document.getElementById("modal-resgate");
+
+    modal.classList.add("ativo");
+
+    document.getElementById("mensagemResgate").innerText = "";
+    document.getElementById("codigoInput").value = "";
+}
+
+function fecharResgate() {
+    let modal = document.getElementById("modal-resgate");
+
+    modal.style.animation = "sumir 0.3s ease";
+
+    setTimeout(() => {
+        modal.classList.remove("ativo");
+        modal.style.animation = "";
+    }, 300);
+
+}
+
+window.onclick = function(event) {
+    let modal = document.getElementById("modal-resgate");
+    if (event.target === modal) {
+        fecharResgate();
+    }
+}
+
+
+// CONFIRMAR RESGATE
+function confirmarResgate() {
+
+    let codigo = document.getElementById("codigoInput").value;
+    let msg = document.getElementById("mensagemResgate");
+
+    // animação carrinho
+    let carrinhoBox = document.getElementById("carrinho");
+    carrinhoBox.classList.add("animar");
+    setTimeout(() => carrinhoBox.classList.remove("animar"), 400);
+
+    // verifica se existe
+    if (!codigos[codigo]) {
+        msg.innerText = "❌ Código não existe!";
+        return;
+    }
+
+    let dados = codigos[codigo];
+
+    // verificar expiração
+    let hoje = new Date();
+    let validade = new Date(dados.expira);
+
+    if (hoje > validade) {
+        msg.innerText = "⏰ Código expirado!";
+        return;
+    }
+
+    // verificar limite de uso
+    if (dados.usos >= dados.limite) {
+        msg.innerText = "⚠️ Código já atingiu o limite!";
+        return;
+    }
+
+    // tudo certo
+    dados.usos++;
+
+    carrinho.push({
+        nome: produtoSelecionado,
+        preco: 0
+    });
+
+    atualizarCarrinho();
+
+    msg.innerText = "✅ Código aplicado com sucesso!";
+    msg.classList.add("sucesso");
+
+    setTimeout(() => {
+        msg.classList.remove("sucesso");
+    }, 500);
+}
+
+// CARRINHO
+function removerItem(index) {
+    carrinho.splice(index, 1);
+    atualizarCarrinho();
+}
+
+function atualizarCarrinho() {
+    let lista = document.getElementById("lista-carrinho");
+    lista.innerHTML = "";
+    total = 0;
+
+    carrinho.forEach((item, index) => {
+        total += item.preco;
+
+        lista.innerHTML += `
+            <div class="item-carrinho">
+                ${item.nome} - R$ ${item.preco.toFixed(2)}
+                <button class="remover" onclick="removerItem(${index})">X</button>
+            </div>
+        `;
+    });
+
+    document.getElementById("qtd").innerText = carrinho.length;
+    document.getElementById("total").innerText = total.toFixed(2);
+}
+
+// IMAGEM
+function abrirImagem(src) {
+    document.getElementById("modal").style.display = "block";
+    document.getElementById("imagemModal").src = src;
+}
+
+function fecharModal() {
+    document.getElementById("modal").style.display = "none";
+}
+</script>
+</body>
+</html>
